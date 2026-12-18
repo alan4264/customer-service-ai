@@ -1,10 +1,13 @@
 import json
+import logging
 import os
 
 from openai import OpenAI
 from dotenv import load_dotenv
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
@@ -102,7 +105,7 @@ def run_agent(message: str, history: list = None):
         )
 
         assistant_message = response.choices[0].message
-        messages.append(assistant_message)
+        messages.append(assistant_message.model_dump(exclude_none=True))
 
         # No tool requested: return final response
         if not assistant_message.tool_calls:
@@ -128,7 +131,11 @@ def run_agent(message: str, history: list = None):
                 }
 
             except Exception:
-                # Do not expose internal errors to the LLM/customer
+                # Log the full error for debugging, but do not expose
+                # internal errors to the LLM/customer
+                logger.exception(
+                    "Tool %s failed", tool_call.function.name
+                )
                 tool_result = {
                     "success": False,
                     "error": "Order lookup failed."
