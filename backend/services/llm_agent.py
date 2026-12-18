@@ -39,22 +39,22 @@ TOOLS = [
         "function": {
             "name": "order_lookup",
             "description": (
-                "Look up an order using its order ID and "
+                "Look up an order using its order number and "
                 "the customer's email address."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "order_id": {
+                    "order_number": {
                         "type": "string",
-                        "description": "Customer's order ID"
+                        "description": "Customer's order number, e.g. ORD-1001"
                     },
                     "customer_email": {
                         "type": "string",
                         "description": "Email associated with the order"
                     }
                 },
-                "required": ["order_id", "customer_email"],
+                "required": ["order_number", "customer_email"],
                 "additionalProperties": False
             },
             "strict": True
@@ -70,7 +70,7 @@ def execute_tool(name: str, arguments: dict):
         from services.order_service import lookup_order
 
         return lookup_order(
-            order_id=arguments["order_id"],
+            order_number=arguments["order_number"],
             customer_email=arguments["customer_email"]
         )
 
