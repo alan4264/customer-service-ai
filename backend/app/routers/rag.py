@@ -1,22 +1,28 @@
 
+import logging
 import os
 import tempfile
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from pydantic import BaseModel
 
-from app.services.rag_service import ingest_pdf
-from app.services.llm_service import generate_customer_response
+from services.rag_service import ingest_pdf
+from services.llm_agent import generate_customer_response
 
-router = APIRouter(prefix="/rag", tags=["RAG"])
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api/rag", tags=["RAG"])
 
 
 class RAGQuery(BaseModel):
     question: str
 
 
+# Plain "def" (not async): ingest_pdf does slow blocking work (PDF parsing,
+# OpenAI calls), so FastAPI runs this in a worker thread instead of
+# blocking every other request.
 @router.post("/upload")
-async def upload_document(file: UploadFile = File(...)):
+def upload_document(file: UploadFile = File(...)):
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=400,
@@ -29,7 +35,7 @@ async def upload_document(file: UploadFile = File(...)):
             detail="Invalid file content type"
         )
 
-    content = await file.read()
+    content = file.file.read()
 
     if not content or len(content) > 10 * 1024 * 1024:
         raise HTTPException(
@@ -52,8 +58,10 @@ async def upload_document(file: UploadFile = File(...)):
             os.remove(temp_path)
 
     except ValueError as e:
+        logger.warning("PDF rejected (%s): %s", file.filename, e)
         raise HTTPException(status_code=400, detail=str(e))
     except Exception:
+        logger.exception("Document processing failed for %s", file.filename)
         raise HTTPException(
             status_code=500,
             detail="Document processing failed"
@@ -71,6 +79,7 @@ def query_documents(request: RAGQuery):
     try:
         return generate_customer_response(request.question)
     except Exception:
+        logger.exception("RAG query failed")
         raise HTTPException(
             status_code=500,
             detail="Failed to generate customer response"
