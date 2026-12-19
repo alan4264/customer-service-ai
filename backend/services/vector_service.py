@@ -2,7 +2,10 @@ import os
 import json
 import numpy as np
 
-STORE_DIR = "data/vector_store"
+# Always store under backend/data/vector_store,
+# regardless of the directory the server is started from
+BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STORE_DIR = os.path.join(BACKEND_DIR, "data", "vector_store")
 EMBEDDINGS_PATH = os.path.join(STORE_DIR, "embeddings.npy")
 METADATA_PATH = os.path.join(STORE_DIR, "metadata.json")
 

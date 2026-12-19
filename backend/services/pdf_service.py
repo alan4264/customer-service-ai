@@ -1,3 +1,5 @@
+import os
+
 import fitz
 
 
@@ -50,10 +52,16 @@ def chunk_text(
     return chunks
 
 
-def process_pdf(file_path: str) -> list[dict]:
+def process_pdf(file_path: str, source: str | None = None) -> list[dict]:
     """
-    Extract and chunk a PDF while preserving page metadata.
+    Extract and chunk a PDF while preserving page and source metadata.
+
+    source: name to record for each chunk, e.g. the original upload
+    filename. Defaults to the file's own name.
     """
+    if source is None:
+        source = os.path.basename(file_path)
+
     pages = extract_pdf_text(file_path)
 
     results = []
@@ -64,7 +72,8 @@ def process_pdf(file_path: str) -> list[dict]:
         for chunk in chunks:
             results.append({
                 "text": chunk,
-                "page": page["page"]
+                "page": page["page"],
+                "source": source
             })
 
     return results
