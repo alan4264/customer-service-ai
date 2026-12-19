@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
 from openai import OpenAIError
@@ -8,7 +10,9 @@ from services.conversation_service import (
     save_message
 )
 
-router = APIRouter(prefix="/chat", tags=["AI Chat"])
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api/chat", tags=["AI Chat"])
 
 
 class ChatRequest(BaseModel):
@@ -23,7 +27,7 @@ class ChatResponse(BaseModel):
     answer: str
 
 
-@router.post("/", response_model=ChatResponse)
+@router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest):
 
     try:
@@ -58,18 +62,21 @@ def chat(request: ChatRequest):
         )
 
     except OpenAIError:
+        logger.exception("OpenAI request failed")
         raise HTTPException(
             status_code=503,
             detail="AI service is temporarily unavailable."
         )
 
     except (ValueError, RuntimeError):
+        logger.exception("Chat request could not be processed")
         raise HTTPException(
             status_code=500,
             detail="Unable to process your request."
         )
 
     except Exception:
+        logger.exception("Unexpected error in chat endpoint")
         raise HTTPException(
             status_code=500,
             detail="An unexpected error occurred."
