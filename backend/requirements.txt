@@ -4,3 +4,6 @@ sqlalchemy
 pydantic[email]
 openai
 python-dotenv
+pymupdf
+numpy
+python-multipart
