@@ -1,6 +1,6 @@
-from app.services.pdf_service import process_pdf
-from app.services.embedding_service import generate_embeddings
-from app.services.vector_service import add_documents, search_documents
+from services.pdf_service import process_pdf
+from services.embedding_service import generate_embeddings
+from services.vector_service import add_documents, search_documents
 
 
 def ingest_pdf(file_path: str, filename: str):
