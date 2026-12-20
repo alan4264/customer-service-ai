@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
-from app.routers import chat, orders, tickets, rag
+from app.routers import chat, orders, rag
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -27,7 +27,6 @@ app.add_middleware(
 # Register API routers
 app.include_router(chat.router)
 app.include_router(orders.router)
-app.include_router(tickets.router)
 app.include_router(rag.router)
 
 
