@@ -105,6 +105,14 @@ body {
   text-align: center;
 }
 
+.message .sources {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 12px;
+  color: #6b7280;
+}
+
 .message.typing {
   color: #6b7280;
   font-style: italic;

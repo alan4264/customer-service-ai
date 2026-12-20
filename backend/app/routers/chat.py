@@ -22,9 +22,17 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
 
 
+class Source(BaseModel):
+    filename: str
+    page: int
+    relevance: float
+
+
 class ChatResponse(BaseModel):
     session_id: str
     answer: str
+    # Documents the answer drew on (empty when no document search was used)
+    sources: list[Source] = []
 
 
 @router.post("", response_model=ChatResponse)
@@ -58,7 +66,8 @@ def chat(request: ChatRequest):
 
         return ChatResponse(
             session_id=request.session_id,
-            answer=answer
+            answer=answer,
+            sources=result.get("sources", [])
         )
 
     except OpenAIError:

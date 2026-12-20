@@ -45,6 +45,20 @@ function addMessage(kind, text) {
   return el;
 }
 
+// Show which documents an answer came from, e.g. "Sources: policy.pdf (p. 2)"
+function addSources(messageEl, sources) {
+  if (!sources || sources.length === 0) return;
+
+  const el = document.createElement("div");
+  el.className = "sources";
+  el.textContent =
+    "Sources: " +
+    sources.map((s) => `${s.filename} (p. ${s.page})`).join(", ");
+
+  messageEl.appendChild(el);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
 function showTyping() {
   const el = document.createElement("div");
   el.className = "message ai typing";
@@ -107,7 +121,8 @@ async function sendMessage(text) {
       message: text
     });
     typing.remove();
-    addMessage("ai", data.answer);
+    const el = addMessage("ai", data.answer);
+    addSources(el, data.sources);
   } catch (err) {
     typing.remove();
     addMessage(
