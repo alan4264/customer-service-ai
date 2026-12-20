@@ -6,22 +6,12 @@ const chatForm = document.getElementById("chat-form");
 const messageInput = document.getElementById("message-input");
 const sendButton = document.getElementById("send-button");
 
-const humanButton = document.getElementById("human-button");
-const humanForm = document.getElementById("human-form");
-const humanEmail = document.getElementById("human-email");
-const humanNote = document.getElementById("human-note");
-const humanSubmit = document.getElementById("human-submit");
-const humanCancel = document.getElementById("human-cancel");
-
 // One conversation per browser tab; the backend keeps history per session_id
 let sessionId = sessionStorage.getItem("sessionId");
 if (!sessionId) {
   sessionId = crypto.randomUUID();
   sessionStorage.setItem("sessionId", sessionId);
 }
-
-// Customer/AI messages, included in a human support ticket
-const transcript = [];
 
 // ---------- Rendering ----------
 
@@ -34,7 +24,6 @@ function addMessage(kind, text) {
     sender.className = "sender";
     sender.textContent = kind === "ai" ? "AI" : "You";
     el.appendChild(sender);
-    transcript.push({ role: kind, text });
   }
 
   // textContent (not innerHTML) so messages can never inject HTML
@@ -146,59 +135,6 @@ chatForm.addEventListener("submit", (event) => {
 
   messageInput.value = "";
   sendMessage(text);
-});
-
-// ---------- Human support ----------
-
-function toggleHumanForm(show) {
-  humanForm.hidden = !show;
-  humanButton.hidden = show;
-  if (show) humanEmail.focus();
-}
-
-humanButton.addEventListener("click", () => toggleHumanForm(true));
-humanCancel.addEventListener("click", () => toggleHumanForm(false));
-
-humanForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const note = humanNote.value.trim();
-  const chatLog = transcript
-    .map((m) => `${m.role === "ai" ? "AI" : "Customer"}: ${m.text}`)
-    .join("\n");
-
-  const description = [
-    note || "Customer requested to speak with a human agent.",
-    chatLog ? `\n--- Chat transcript ---\n${chatLog}` : ""
-  ].join("");
-
-  humanSubmit.disabled = true;
-
-  try {
-    const data = await postJson("/api/tickets/", {
-      customer_email: humanEmail.value.trim(),
-      subject: "Request for human support",
-      description
-    });
-
-    toggleHumanForm(false);
-    humanNote.value = "";
-    addMessage(
-      "system",
-      `Support ticket ${data.ticket_number} created. A support agent will contact you by email.`
-    );
-  } catch (err) {
-    addMessage(
-      "error",
-      err instanceof TypeError
-        ? "Can't reach the support server. Please try again later."
-        : err.message === "Customer not found"
-          ? "We couldn't find an account with that email."
-          : err.message
-    );
-  } finally {
-    humanSubmit.disabled = false;
-  }
 });
 
 // ---------- Start ----------
