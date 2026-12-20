@@ -1,5 +1,5 @@
 // Backend address (FastAPI, started with: uvicorn app.main:app --reload)
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = "http://3.144.95.74:8000";
 
 const messagesEl = document.getElementById("messages");
 const chatForm = document.getElementById("chat-form");
