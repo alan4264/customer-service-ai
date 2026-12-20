@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
 from app.routers import chat, orders, tickets, rag
@@ -10,6 +11,17 @@ app = FastAPI(
     title="Customer Service AI Backend",
     description="Backend APIs for an AI-powered customer service system",
     version="1.0.0"
+)
+
+# Allow the frontend (served on port 5500) to call the API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5500",
+        "http://127.0.0.1:5500"
+    ],
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
 
 # Register API routers
