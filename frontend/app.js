@@ -9,7 +9,7 @@ const sendButton = document.getElementById("send-button");
 // One conversation per browser tab; the backend keeps history per session_id
 let sessionId = sessionStorage.getItem("sessionId");
 if (!sessionId) {
-  sessionId = crypto.randomUUID();
+  sessionId = `${Date.now()}-${Math.random().toString(36).substring(2)}`;
   sessionStorage.setItem("sessionId", sessionId);
 }
 
