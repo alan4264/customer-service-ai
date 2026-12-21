@@ -1,5 +1,8 @@
-// Backend address (FastAPI, started with: uvicorn app.main:app --reload)
-const API_BASE = "http://3.144.95.74:8000";
+// Backend address. In Docker, nginx proxies /api to the backend, so calls
+// go to this same origin. For local development (python -m http.server 5500),
+// call the backend started with: uvicorn app.main:app --reload
+const API_BASE =
+  window.location.port === "5500" ? "http://127.0.0.1:8000" : "";
 
 const messagesEl = document.getElementById("messages");
 const chatForm = document.getElementById("chat-form");
