@@ -5,3 +5,5 @@ venv/
 .env
 .git/
 logs/
+tests/
+.pytest_cache/
